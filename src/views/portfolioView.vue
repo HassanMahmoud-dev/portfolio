@@ -157,9 +157,9 @@
                 class="reveal delay-200 text-base md:text-lg text-on-surface-variant max-w-2xl leading-relaxed pt-2"
               >
                 I’m <strong class="text-on-surface font-medium">{{ currentData.personalInfo.name }}</strong>,
-                a Software Engineer &amp; Full Stack Developer with over 1.5 years of hands-on experience
-                building ERP systems, web applications, and e-commerce platforms using Vue.js 3, React.js,
-                Next.js, Node.js, and Laravel.
+                a Software Engineer &amp; Full Stack Developer with 1.5+ years of hands-on experience
+                across the full development cycle — from system design to production deployment — using
+                Vue.js, React.js, Node.js, and Laravel.
               </p>
             </div>
 
@@ -185,9 +185,11 @@
               </button>
 
               <a
-                :href="currentData.personalInfo.cvUrl"
+                :href="cvBlobUrl || currentData.personalInfo.cvUrl"
                 target="_blank"
-                rel="noopener noreferrer"
+                :rel="cvBlobUrl ? undefined : 'noopener noreferrer'"
+                @mouseenter="preloadCv"
+                @focus="preloadCv"
                 class="px-5 py-2.5 rounded-lg border border-outline-variant bg-surface-container text-on-surface font-medium text-sm hover:border-outline transition-colors flex items-center gap-2"
               >
                 <span class="material-symbols-outlined text-[18px] text-primary">description</span>
@@ -326,9 +328,11 @@
           </a>
           <a
             class="hover:text-primary transition-colors"
-            :href="currentData.personalInfo.cvUrl"
+            :href="cvBlobUrl || currentData.personalInfo.cvUrl"
             target="_blank"
-            rel="noopener noreferrer"
+            :rel="cvBlobUrl ? undefined : 'noopener noreferrer'"
+            @mouseenter="preloadCv"
+            @focus="preloadCv"
           >
             Resume
           </a>
@@ -354,6 +358,27 @@ const isDark = ref(true)
 const mobileMenuOpen = ref(false)
 const scrolledDown = ref(false)
 const activeSection = ref('hero')
+const cvBlobUrl = ref<string | null>(null)
+let cvPreloadPromise: Promise<void> | null = null
+
+function preloadCv(): Promise<void> {
+  if (cvBlobUrl.value) return Promise.resolve()
+  if (cvPreloadPromise) return cvPreloadPromise
+
+  cvPreloadPromise = (async () => {
+    try {
+      const res = await fetch(currentData.personalInfo.cvUrl, { credentials: 'same-origin' })
+      if (!res.ok) throw new Error(`Failed to preload CV: ${res.status}`)
+      const buffer = await res.arrayBuffer()
+      const blob = new Blob([buffer], { type: 'application/pdf' })
+      cvBlobUrl.value = URL.createObjectURL(blob)
+    } catch {
+      cvPreloadPromise = null
+    }
+  })()
+
+  return cvPreloadPromise
+}
 
 const navSections = [
   { id: 'about', label: 'Overview' },
@@ -427,11 +452,24 @@ onMounted(() => {
   setTimeout(() => {
     setupScrollReveal()
   }, 100)
+
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+  }
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(() => preloadCv(), { timeout: 2000 })
+  } else {
+    setTimeout(() => preloadCv(), 800)
+  }
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   if (observer) observer.disconnect()
+  if (cvBlobUrl.value) {
+    URL.revokeObjectURL(cvBlobUrl.value)
+    cvBlobUrl.value = null
+  }
 })
 
 function applyTheme() {
