@@ -4,7 +4,7 @@
     "location": "Shubra El Kheima, Qalyubia, Egypt",
     "email": "hmido2622@gmail.com",
     "phone": "+201145626907",
-    "linkedin": "https://www.linkedin.com/in/hassan-mahmoud-b0a166398/",
+    "linkedin": "https://www.linkedin.com/in/hassan-mahmoud00/",
     "github": "https://github.com/HassanMahmoud-dev",
     "cvUrl": "/cv/Hassan-Mahmoud-Software-Engineer-CV.pdf",
     "about": {
@@ -84,11 +84,11 @@
       "url": "https://www.oracle.com/database/"
     },
     {
-      "name": "Pinia",
-      "icon": "fa-solid fa-box-archive",
-      "color": "text-[#e5c046]",
-      "category": "State Store",
-      "url": "https://pinia.vuejs.org/"
+      "name": "JavaScript",
+      "icon": "fa-brands fa-js",
+      "color": "text-[#f7df1e]",
+      "category": "Core Language",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
     },
     {
       "name": "Socket.IO",
